@@ -12,6 +12,11 @@ export class TransactionsService {
   ) {}
 
   async create(dto: CreateTransactionDto): Promise<Transaction> {
+    const existing = await this.transactionModel
+      .findOne({ clientId: dto.clientId })
+      .exec();
+    if (existing) return existing;
+
     const receiptNumber =
       dto.receiptNumber ?? (await this.generateReceiptNumber(dto.saleDate));
 

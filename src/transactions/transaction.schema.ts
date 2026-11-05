@@ -21,6 +21,8 @@ class CartItem {
 
 @Schema({ timestamps: true })
 export class Transaction {
+  @Prop({ unique: true, sparse: true }) clientId?: string;
+
   @Prop({ required: true, unique: true })
   receiptNumber!: string;
 

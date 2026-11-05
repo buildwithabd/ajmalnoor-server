@@ -9,6 +9,9 @@ import {
 import { Type } from 'class-transformer';
 
 export class CreateTransactionDto {
+  @IsString()
+  clientId!: string;
+
   @IsOptional()
   @IsString()
   receiptNumber?: string;

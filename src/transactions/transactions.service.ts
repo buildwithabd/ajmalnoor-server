@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, QueryFilter } from 'mongoose';
+import { isValidObjectId, Model, QueryFilter } from 'mongoose';
 import { Transaction, TransactionDocument } from './transaction.schema';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 
@@ -58,7 +58,12 @@ export class TransactionsService {
   }
 
   async findOne(id: string): Promise<Transaction | null> {
-    return this.transactionModel.findById(id).exec();
+    if (!isValidObjectId(id))
+      throw new NotFoundException('Transaction not found');
+    const tx = await this.transactionModel.findById(id).exec();
+    if (!tx) throw new NotFoundException('Transaction not found');
+
+    return tx;
   }
 
   async findByReceiptNumber(

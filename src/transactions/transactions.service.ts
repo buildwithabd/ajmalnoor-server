@@ -73,20 +73,33 @@ export class TransactionsService {
     return tx;
   }
 
-  private async generateReceiptNumber(saleDate: Date): Promise<string> {
-    const date = new Date(saleDate);
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const prefix = `AJN-${month}${day}`;
+  private datePrefix(saleDate: Date): string {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Lagos',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(saleDate));
+    const month = parts.find((p) => p.type === 'month')!.value;
+    const day = parts.find((p) => p.type === 'day')!.value;
+    return `AJN-${month}${day}`;
+  }
 
-    // count transactions with same date prefix
-    const count = await this.transactionModel
-      .countDocuments({
-        receiptNumber: { $regex: `^${prefix}` },
+  private async generateReceiptNumber(saleDate: Date): Promise<string> {
+    const prefix = this.datePrefix(saleDate);
+
+    const sameDay = await this.transactionModel
+      .find({
+        receiptNumber: { $regex: `^${prefix}-` },
       })
+      .select('receiptNumber')
+      .lean()
       .exec();
 
-    const suffix = String(count + 1).padStart(3, '0');
-    return `${prefix}-${suffix}`;
+    const highest = sameDay.reduce((max, t) => {
+      const n = parseInt(t.receiptNumber.split('-')[2], 10);
+      return Number.isNaN(n) ? max : Math.max(max, n);
+    }, 0);
+
+    return `${prefix}-${String(highest + 1).padStart(3, '0')}`;
   }
 }

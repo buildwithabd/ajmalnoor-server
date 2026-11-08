@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 
@@ -12,8 +12,14 @@ export class TransactionsController {
   }
 
   @Get()
-  findAll() {
-    return this.transactionsService.findAll();
+  findAll(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const p = Math.max(parseInt(page ?? '1', 10) || 1, 1);
+    const l = Math.min(Math.max(parseInt(limit ?? '50', 10) || 50, 1), 100);
+    return this.transactionsService.findAll(search, p, l);
   }
 
   @Get(':id')

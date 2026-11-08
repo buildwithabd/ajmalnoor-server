@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, QueryFilter } from 'mongoose';
 import { Transaction, TransactionDocument } from './transaction.schema';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 
@@ -28,8 +28,33 @@ export class TransactionsService {
     return transaction.save();
   }
 
-  async findAll(): Promise<Transaction[]> {
-    return this.transactionModel.find().sort({ createdAt: -1 }).exec();
+  async findAll(search?: string, page = 1, limit = 50) {
+    const filter: QueryFilter<TransactionDocument> = {};
+
+    if (search?.trim()) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.$or = [
+        { customerName: { $regex: escaped, $options: 'i' } },
+        { receiptNumber: { $regex: escaped, $options: 'i' } },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      this.transactionModel
+        .find(filter)
+        .sort({ saleDate: -1, createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .exec(),
+      this.transactionModel.countDocuments(filter).exec(),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+    };
   }
 
   async findOne(id: string): Promise<Transaction | null> {

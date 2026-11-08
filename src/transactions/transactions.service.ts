@@ -102,4 +102,8 @@ export class TransactionsService {
 
     return `${prefix}-${String(highest + 1).padStart(3, '0')}`;
   }
+
+  async nextReceiptNumber(saleDate: Date): Promise<string> {
+    return this.generateReceiptNumber(saleDate);
+  }
 }

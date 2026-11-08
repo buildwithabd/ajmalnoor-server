@@ -66,10 +66,11 @@ export class TransactionsService {
     return tx;
   }
 
-  async findByReceiptNumber(
-    receiptNumber: string,
-  ): Promise<Transaction | null> {
-    return this.transactionModel.findOne({ receiptNumber }).exec();
+  async findByReceiptNumber(receiptNumber: string): Promise<Transaction> {
+    const tx = await this.transactionModel.findOne({ receiptNumber }).exec();
+    if (!tx) throw new NotFoundException('Transaction not found');
+
+    return tx;
   }
 
   private async generateReceiptNumber(saleDate: Date): Promise<string> {

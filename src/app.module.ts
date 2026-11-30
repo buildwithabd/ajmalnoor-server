@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { SettingsModule } from './settings/settings.module';
 import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
@@ -19,6 +20,7 @@ import { TransactionsModule } from './transactions/transactions.module';
       inject: [ConfigService],
     }),
     TransactionsModule,
+    SettingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
